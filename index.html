@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Michelle's Job & RFP Tracker</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #f7f6f3;
+    color: #2b2825;
+    padding: 24px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #6b665f; font-size: 13px; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 16px; border-radius: 20px; border: 1px solid #ddd8cf;
+    background: #fff; cursor: pointer; font-size: 13px; font-weight: 600; color: #55504a;
+  }
+  .tab.active { background: #b45f3a; border-color: #b45f3a; color: #fff; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: #fff; border: 1px solid #e7e3da; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .title { font-size: 15px; font-weight: 700; margin: 0; }
+  .org { font-size: 13px; color: #6b665f; margin: 2px 0 8px; }
+  .fit-badge {
+    flex-shrink: 0; text-align: center; background: #f1e9dd; border-radius: 10px;
+    padding: 4px 10px; font-size: 11px; font-weight: 700; color: #915a2c; white-space: nowrap;
+  }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 12px; font-weight: 600; }
+  .tag.remote { background: #e3f0e6; color: #2f6b3f; }
+  .tag.hybrid { background: #eee4f7; color: #6b3f9e; }
+  .tag.inperson { background: #fdeee0; color: #b25e12; }
+  .tag.salary { background: #e6f0f7; color: #2f5f8a; }
+  .tag.loc { background: #f1efe9; color: #5a564e; }
+  .notes { font-size: 13px; color: #4a463f; line-height: 1.5; margin: 6px 0 8px; }
+  .why { font-size: 12.5px; color: #6b665f; font-style: italic; }
+  .gaps {
+    font-size: 12.5px; color: #7a3b3b; background: #fbeeed;
+    border-radius: 8px; padding: 7px 10px; margin: 8px 0;
+  }
+  .gaps b { color: #8a3232; }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  a.src { font-size: 12.5px; color: #b45f3a; text-decoration: none; font-weight: 600; }
+  a.src:hover { text-decoration: underline; }
+  .section-note {
+    background: #fbf4ea; border: 1px solid #efe0c9; border-radius: 10px;
+    padding: 10px 14px; font-size: 12.5px; color: #6b5b3a; margin-bottom: 14px;
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  #refreshBtn {
+    background: #b45f3a; color: #fff; border: none; border-radius: 20px;
+    padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+    white-space: nowrap; text-decoration: none; display: inline-block;
+  }
+  #refreshStatus { font-size: 12px; color: #6b665f; margin-top: 6px; max-width: 320px; }
+
+  /* Password gate */
+  #gate {
+    position: fixed; inset: 0; background: #f7f6f3; z-index: 999;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+  }
+  #gate .box {
+    background: #fff; border: 1px solid #e7e3da; border-radius: 14px;
+    padding: 28px 32px; width: 280px; text-align: center;
+  }
+  #gate h2 { font-size: 16px; margin: 0 0 14px; }
+  #gate input {
+    width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #ddd8cf;
+    font-size: 14px; margin-bottom: 10px;
+  }
+  #gate button {
+    width: 100%; background: #b45f3a; color: #fff; border: none; border-radius: 8px;
+    padding: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  #gateError { color: #b23b3b; font-size: 12px; margin-top: 8px; min-height: 16px; }
+  #app { display: none; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h2>Enter password</h2>
+    <input id="pw" type="password" placeholder="Password" autofocus>
+    <button onclick="checkPassword()">Unlock</button>
+    <div id="gateError"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div>
+      <h1>Job &amp; RFP Tracker — NY / NJ</h1>
+      <div class="sub" id="asof">As of —</div>
+    </div>
+    <div>
+      <div id="refreshStatus">To refresh: ask Claude in Cowork to update your job tracker, then paste the new data.json here and push.</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="highered">Higher Ed Roles</div>
+    <div class="tab" data-tab="rfp">K-12 / Higher Ed RFPs</div>
+    <div class="tab" data-tab="corporate">Corporate Training &amp; AI</div>
+  </div>
+
+  <div id="highered" class="section active"></div>
+  <div id="rfp" class="section"></div>
+  <div id="corporate" class="section"></div>
+</div>
+
+<script>
+// ---- Password gate ----
+// SHA-256 hash of the password. Default password is "jobsearch2026" — CHANGE THIS.
+// To generate a new hash: open a terminal and run
+//   node -e "crypto.subtle.digest('SHA-256', new TextEncoder().encode('yourpassword')).then(b=>console.log(Buffer.from(b).toString('hex')))"
+// or use any online "sha256 generator" and paste your password in.
+const PW_HASH = "dcbefc30a2e9e27ba1d52a57eff83a2c58500a032bf2b72a2da3db1c4f01508b"; // sha256("jobsearch2026")
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkPassword() {
+  const val = document.getElementById("pw").value;
+  const hash = await sha256(val);
+  if (hash === PW_HASH) {
+    sessionStorage.setItem("unlocked", "1");
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    loadData();
+  } else {
+    document.getElementById("gateError").textContent = "Incorrect password.";
+  }
+}
+
+document.getElementById("pw").addEventListener("keydown", e => {
+  if (e.key === "Enter") checkPassword();
+});
+
+if (sessionStorage.getItem("unlocked") === "1") {
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  loadData();
+}
+
+// ---- Data rendering ----
+function modeTag(mode) {
+  const map = { remote: ["Remote","remote"], hybrid: ["Hybrid","hybrid"], "in-person": ["In-person","inperson"] };
+  const [label, cls] = map[mode] || ["Unknown","loc"];
+  return `<span class="tag ${cls}">${label}</span>`;
+}
+
+function renderSection(key, data) {
+  const container = document.getElementById(key);
+  const sorted = [...data.items].sort((a,b) => b.fit - a.fit);
+  let html = `<div class="section-note">${data.note}</div>`;
+  sorted.forEach(item => {
+    html += `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <p class="title">${item.title}</p>
+            <div class="org">${item.org}</div>
+          </div>
+          <div class="fit-badge">${item.fit}/100<br>fit</div>
+        </div>
+        <div class="tags">
+          ${modeTag(item.mode)}
+          <span class="tag loc">${item.loc}</span>
+          ${item.salary ? `<span class="tag salary">${item.salary}</span>` : ""}
+        </div>
+        <div class="notes">${item.notes}</div>
+        <div class="why">Why it ranks here: ${item.why}</div>
+        ${item.gaps ? `<div class="gaps"><b>Where you'd stretch:</b> ${item.gaps}</div>` : ""}
+        <div class="foot">
+          <a class="src" href="${item.link}" target="_blank" rel="noopener">${item.linkLabel} →</a>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+async function loadData() {
+  const res = await fetch("data.json", { cache: "no-store" });
+  const data = await res.json();
+  renderSection("highered", data.highered);
+  renderSection("rfp", data.rfp);
+  renderSection("corporate", data.corporate);
+  document.getElementById("asof").textContent =
+    "As of " + new Date(data.asOf).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) +
+    " — refreshed weekly via GitHub Action, or manually from the Actions tab";
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+  });
+});
+</script>
+
+</body>
+</html>
