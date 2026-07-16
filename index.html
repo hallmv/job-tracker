@@ -131,7 +131,7 @@ document.getElementById("refreshBtn").href =
 // To generate a new hash: open a terminal and run
 //   node -e "crypto.subtle.digest('SHA-256', new TextEncoder().encode('yourpassword')).then(b=>console.log(Buffer.from(b).toString('hex')))"
 // or use any online "sha256 generator" and paste your password in.
-const PW_HASH = "dbdd58abeedd2e270ba489b4f4bb92ed38b4d24d41e741dba13838a264ee6ed2"; // your password
+const PW_HASH = "dbdd58abeedd2e270ba489b4f4bb92ed38b4d24d41e741dba13838a264ee6ed2"; // LOINS5naming*peak
 
 async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
